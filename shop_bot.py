@@ -641,9 +641,15 @@ def products_excel(changes: list[dict]) -> bytes:
     ws.append(["숍", "구분", "브랜드", "상품명", "이전", "현재가($)", "정가($)", "할인율", "남은 사이즈", "링크"])
     for c in ws[1]:
         c.font = Font(bold=True)
+    link_font = Font(color="0563C1", underline="single")
     for r in changes:
         ws.append([r["shop"], r["kind"], r["brand"], r["title"], r["before"], r["price"], r["cmp"] or "",
                    f"{r['pct']}%" if r["pct"] else "", ", ".join(str(s) for s in r["sizes"]), r["link"]])
+        if r["link"]:   # 상품명과 링크 칸을 눌러 바로 이동
+            for col in ("D", "J"):
+                cell = ws[f"{col}{ws.max_row}"]
+                cell.hyperlink = r["link"]
+                cell.font = link_font
     for col, w in zip("ABCDEFGHIJ", (16, 10, 18, 48, 10, 10, 10, 8, 30, 50)):
         ws.column_dimensions[col].width = w
     ws.freeze_panes = "A2"

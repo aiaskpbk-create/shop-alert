@@ -191,3 +191,12 @@ def test_newly_added_brand_is_quiet():
     changes, state = S.diff_products([a, prod(2, 100)], {"9": [1.0, None, 0, "2026-12-16"]}, "2026-12-17",
                                      ["Nike", "Rick Owens"], "https://x", "Kith", ["Rick Owens"])
     assert [c["title"] for c in changes] == ["Shoe 2"] and "1" in state
+
+
+def test_excel_links_are_clickable():
+    import io
+    from openpyxl import load_workbook
+    row = {"shop": "Kith", "kind": "신상품", "brand": "Nike", "title": "Shoe", "before": "", "price": 100.0,
+           "cmp": None, "pct": 0, "sizes": [9], "link": "https://kith.com/products/shoe"}
+    ws = load_workbook(io.BytesIO(S.products_excel([row]))).active
+    assert ws["D2"].hyperlink.target == ws["J2"].hyperlink.target == row["link"]
