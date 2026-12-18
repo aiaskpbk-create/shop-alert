@@ -793,7 +793,9 @@ def gmail_unit(modes: set, tg: Telegram, state: dict, alerts: list[str]):
 
 
 def main(argv: list[str]) -> int:
-    modes = set(argv) or {"events", "sp", "mail"}
+    modes = set(argv)
+    if not modes - {"force"}:   # 비었거나 force만 있으면 전체 실행
+        modes |= {"events", "sp", "mail"}
     force = "force" in modes   # 수동 실행 시 상품 확인 주기를 무시하고 바로 확인
     if "products" in modes:
         modes.add("sp")
