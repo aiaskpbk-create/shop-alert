@@ -632,26 +632,40 @@ def newest_vendors(shop: dict) -> dict[str, int]:
     return counts
 
 
+KIND_COLORS = {"세일 신규": "F8CBAD", "할인율 변경": "FCE4D6", "가격 인하": "FCE4D6",
+               "재입고": "C6EFCE", "신상품": "DDEBF7"}   # 빨강·주황·주황·초록·파랑 계열 배경
+BIG_SALE_PCT = 40   # 이 할인율(%) 이상인 줄은 굵게
+
+
 def products_excel(changes: list[dict]) -> bytes:
     from openpyxl import Workbook
-    from openpyxl.styles import Font
+    from openpyxl.styles import Font, PatternFill
     wb = Workbook()
     ws = wb.active
     ws.title = "이번 변경"
-    ws.append(["숍", "구분", "브랜드", "상품명 (누르면 상품 페이지로 이동)", "이전", "현재가($)", "정가($)", "할인율", "남은 사이즈"])
+    ws.append(["숍", "구분", "브랜드", "상품명 (누르면 상품 페이지로 이동)", "현재가", "할인율", "정가",
+               "남은 사이즈", "이전"])
     for c in ws[1]:
         c.font = Font(bold=True)
-    link_font = Font(color="0563C1", underline="single")
     for r in changes:
-        ws.append([r["shop"], r["kind"], r["brand"], r["title"], r["before"], r["price"], r["cmp"] or "",
-                   f"{r['pct']}%" if r["pct"] else "", ", ".join(str(s) for s in r["sizes"])])
+        ws.append([r["shop"], r["kind"], r["brand"], r["title"], r["price"],
+                   r["pct"] / 100 if r["pct"] else None, r["cmp"] or None,
+                   ", ".join(str(s) for s in r["sizes"]), r["before"]])
+        row = ws.max_row
+        big = (r["pct"] or 0) >= BIG_SALE_PCT
+        for c in ws[row]:
+            c.font = Font(bold=big)
+        ws[f"B{row}"].fill = PatternFill("solid", fgColor=KIND_COLORS.get(r["kind"], "FFFFFF"))
+        ws[f"E{row}"].number_format = ws[f"G{row}"].number_format = '"$"#,##0.00'
+        ws[f"F{row}"].number_format = "0%"
         if r["link"]:   # 상품명을 누르면 바로 이동
-            cell = ws[f"D{ws.max_row}"]
+            cell = ws[f"D{row}"]
             cell.hyperlink = r["link"]
-            cell.font = link_font
-    for col, w in zip("ABCDEFGHI", (16, 10, 18, 48, 10, 10, 10, 8, 30)):
+            cell.font = Font(color="0563C1", underline="single", bold=big)
+    for col, w in zip("ABCDEFGHI", (16, 11, 18, 48, 10, 8, 10, 30, 10)):
         ws.column_dimensions[col].width = w
     ws.freeze_panes = "A2"
+    ws.auto_filter.ref = ws.dimensions   # 제목 줄 필터 버튼
     buf = io.BytesIO()
     wb.save(buf)
     return buf.getvalue()

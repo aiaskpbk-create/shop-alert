@@ -193,10 +193,16 @@ def test_newly_added_brand_is_quiet():
     assert [c["title"] for c in changes] == ["Shoe 2"] and "1" in state
 
 
-def test_excel_links_are_clickable():
+def test_excel_layout():
     import io
     from openpyxl import load_workbook
-    row = {"shop": "Kith", "kind": "신상품", "brand": "Nike", "title": "Shoe", "before": "", "price": 100.0,
-           "cmp": None, "pct": 0, "sizes": [9], "link": "https://kith.com/products/shoe"}
-    ws = load_workbook(io.BytesIO(S.products_excel([row]))).active
-    assert ws["D2"].hyperlink.target == row["link"] and ws.max_column == 9
+    rows = [{"shop": "Kith", "kind": "세일 신규", "brand": "Nike", "title": "Shoe", "before": "", "price": 60.0,
+             "cmp": 100.0, "pct": 40, "sizes": [9, 10], "link": "https://kith.com/products/shoe"},
+            {"shop": "Notre", "kind": "신상품", "brand": "Asics", "title": "Run", "before": "", "price": 150.0,
+             "cmp": None, "pct": 0, "sizes": [8], "link": "https://notre-shop.com/products/run"}]
+    ws = load_workbook(io.BytesIO(S.products_excel(rows))).active
+    assert [c.value for c in ws[1]][:6] == ["숍", "구분", "브랜드", "상품명 (누르면 상품 페이지로 이동)", "현재가", "할인율"]
+    assert ws["D2"].hyperlink.target == rows[0]["link"] and ws.max_column == 9
+    assert ws["F2"].value == 0.4 and ws["F2"].number_format == "0%" and ws["E2"].number_format == '"$"#,##0.00'
+    assert ws["A2"].font.b and ws["D2"].font.b and not ws["A3"].font.b   # 40% 이상만 굵게
+    assert ws["B2"].fill.fgColor.rgb.endswith("F8CBAD") and ws.auto_filter.ref == "A1:I3"
