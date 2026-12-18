@@ -2,8 +2,9 @@ name: 편집샵 할인 알림
 
 on:
   schedule:
-    # 5분마다 실행 (GitHub 예약 실행의 최소 간격). 정각 혼잡을 피해 2, 7, 12 … 분에 실행
-    # 배너·메일은 매번, 상품 확인은 15분마다(shop_config.PRODUCT_INTERVAL)
+    # 예약 실행은 실제로 수십 분씩 늦게 돌아서, 실행 하나가 약 5시간 40분 동안 켜져 있으며
+    # loop.py가 5분마다 직접 확인함(배너·메일 매번, 상품 15분마다). 이 예약은 끝난 실행을 이어받는 용도
+    # (실행 중일 때 온 예약은 대기했다가 앞 실행이 끝나면 바로 시작)
     - cron: "2-59/5 * * * *"
   workflow_dispatch:
     inputs:
@@ -22,7 +23,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 358
     steps:
       - uses: actions/checkout@v4
 
@@ -33,7 +34,12 @@ jobs:
 
       - run: pip install -r requirements.txt
 
-      - name: 편집샵 확인 및 알림
+      - name: git 설정
+        run: |
+          git config user.name "shop-alert-bot"
+          git config user.email "actions@users.noreply.github.com"
+
+      - name: 편집샵 확인 및 알림 (5분마다 반복)
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -41,12 +47,12 @@ jobs:
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           GOLD_ACCOUNT: ${{ secrets.GOLD_ACCOUNT }}
           MODES: ${{ inputs.modes }}
-        run: python shop_bot.py $MODES
+          # 수동 실행에서 modes를 적으면(test·force 등) 한 번만 실행
+          LOOP_MINUTES: ${{ inputs.modes == '' && '340' || '0' }}
+        run: python loop.py $MODES
 
       - name: 확인 기록 저장
         if: always()
         run: |
-          git config user.name "shop-alert-bot"
-          git config user.email "actions@users.noreply.github.com"
           git add state/ || true
           git diff --cached --quiet || (git commit -m "편집샵 확인 기록 업데이트" && git pull --rebase && git push)

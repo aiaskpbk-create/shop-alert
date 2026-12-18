@@ -1,8 +1,7 @@
 # 편집샵 할인 텔레그램 알림봇
 
 Sneaker Politics · Extra Butter · CNCPTS · Bodega · Notre · Kith의 할인·상품 소식을 텔레그램(`@bunanshop_alert_bot`)으로 보냅니다.
-GitHub Actions에서 5분마다 돌고(GitHub 예약 실행의 최소 간격), 실행할 때 AI 토큰을 쓰지 않습니다.
-GitHub 사정으로 예약 실행이 몇 분 늦어질 수 있습니다.
+GitHub Actions 실행 하나가 약 5시간 40분 동안 켜져 있으면서 5분마다 확인하고(`loop.py`), 끝나면 다음 예약 실행이 이어받습니다. 실행할 때 AI 토큰을 쓰지 않습니다.
 
 ## 하는 일
 
