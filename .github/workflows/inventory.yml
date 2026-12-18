@@ -1,0 +1,29 @@
+name: 숍 브랜드 조사 (수동)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: shop-alert
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python tools/inventory.py
+      - name: 결과 저장
+        run: |
+          git config user.name "shop-alert-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add state/inventory.json
+          git diff --cached --quiet || (git commit -m "숍 브랜드 조사 결과" && git pull --rebase && git push)

@@ -1,0 +1,52 @@
+name: 편집샵 할인 알림
+
+on:
+  schedule:
+    # 5분마다 (GitHub 예약 실행의 최소 간격). 정각 혼잡을 피해 2, 7, 12 … 분에 실행
+    # 배너·메일은 매번, 상품 확인은 15분마다(shop_config.PRODUCT_INTERVAL)
+    - cron: "2-59/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      modes:
+        description: "실행할 기능 (비우면 평소대로 / force: 상품 바로 확인 / test: 연결 확인)"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: shop-alert
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: 편집샵 확인 및 알림
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          GOLD_ACCOUNT: ${{ secrets.GOLD_ACCOUNT }}
+          MODES: ${{ inputs.modes }}
+        run: python shop_bot.py $MODES
+
+      - name: 확인 기록 저장
+        if: always()
+        run: |
+          git config user.name "shop-alert-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add state/ || true
+          git diff --cached --quiet || (git commit -m "편집샵 확인 기록 업데이트" && git pull --rebase && git push)
