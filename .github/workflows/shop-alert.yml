@@ -26,6 +26,8 @@ jobs:
     timeout-minutes: 358
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # 예약된 시점이 아니라 시작 시점의 최신 기록으로
 
       - uses: actions/setup-python@v5
         with:
@@ -53,6 +55,4 @@ jobs:
 
       - name: 확인 기록 저장
         if: always()
-        run: |
-          git add state/ || true
-          git diff --cached --quiet || (git commit -m "편집샵 확인 기록 업데이트" && git pull --rebase && git push)
+        run: python -c "import loop; loop.save_state()"
