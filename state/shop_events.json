@@ -624,7 +624,13 @@
    "20% OFF HOLIDAY SALE. USE CODE: 'HOLIDAY20'"
   ]
  },
- "retry": {},
+ "retry": {
+  "Gmail": {
+   "err": "command: LOGIN => socket error: EOF",
+   "n": 1,
+   "next": "2026-12-24T13:02:50+09:00"
+  }
+ },
  "vendors": {
   "Bodega": [
    "ALIMA",
