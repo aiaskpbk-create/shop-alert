@@ -565,12 +565,12 @@
   "Sneaker Politics 상품 목록": 0
  },
  "last_scan": {
-  "Bodega": "2026-12-24T12:46:58+09:00",
-  "CNCPTS": "2026-12-24T12:46:58+09:00",
-  "Extra Butter": "2026-12-24T12:46:58+09:00",
-  "Kith": "2026-12-24T12:46:58+09:00",
-  "Notre": "2026-12-24T12:46:58+09:00",
-  "Sneaker Politics": "2026-12-24T12:46:58+09:00"
+  "Bodega": "2026-12-24T13:02:58+09:00",
+  "CNCPTS": "2026-12-24T13:02:58+09:00",
+  "Extra Butter": "2026-12-24T13:02:58+09:00",
+  "Kith": "2026-12-24T13:02:58+09:00",
+  "Notre": "2026-12-24T13:02:58+09:00",
+  "Sneaker Politics": "2026-12-24T13:02:58+09:00"
  },
  "mails": {
   "0767fd4c9f29b433": "2026-12-17",
@@ -624,13 +624,7 @@
    "20% OFF HOLIDAY SALE. USE CODE: 'HOLIDAY20'"
   ]
  },
- "retry": {
-  "Gmail": {
-   "err": "command: LOGIN => socket error: EOF",
-   "n": 1,
-   "next": "2026-12-24T13:02:50+09:00"
-  }
- },
+ "retry": {},
  "vendors": {
   "Bodega": [
    "ALIMA",
