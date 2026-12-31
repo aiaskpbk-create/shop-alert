@@ -658,8 +658,8 @@
  "retry": {
   "Gmail": {
    "err": "b'[AUTHENTICATIONFAILED] Invalid credentials (Failure)'",
-   "n": 1,
-   "next": "2027-01-01T00:30:49+09:00"
+   "n": 2,
+   "next": "2027-01-01T00:41:34+09:00"
   }
  },
  "vendors": {
