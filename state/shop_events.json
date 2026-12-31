@@ -1,7 +1,5 @@
 {
- "alerted": {
-  "Gmail": true
- },
+ "alerted": {},
  "brand_sets": {
   "Bodega": [
    "A Bathing Ape",
@@ -558,7 +556,7 @@
   "CNCPTS 세일 페이지": 0,
   "Extra Butter": 0,
   "Extra Butter 상품 목록": 0,
-  "Gmail": 1,
+  "Gmail": 0,
   "Gmail 연결": 0,
   "Gmail 처리": 0,
   "Kith": 0,
@@ -655,13 +653,7 @@
    "20% OFF HOLIDAY SALE. USE CODE: 'HOLIDAY20'"
   ]
  },
- "retry": {
-  "Gmail": {
-   "err": "b'[AUTHENTICATIONFAILED] Invalid credentials (Failure)'",
-   "n": 2,
-   "next": "2027-01-01T00:41:34+09:00"
-  }
- },
+ "retry": {},
  "vendors": {
   "Bodega": [
    "ALIMA",
