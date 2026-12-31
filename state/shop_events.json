@@ -655,7 +655,13 @@
    "20% OFF HOLIDAY SALE. USE CODE: 'HOLIDAY20'"
   ]
  },
- "retry": {},
+ "retry": {
+  "Gmail": {
+   "err": "b'[AUTHENTICATIONFAILED] Invalid credentials (Failure)'",
+   "n": 1,
+   "next": "2027-01-01T00:30:49+09:00"
+  }
+ },
  "vendors": {
   "Bodega": [
    "ALIMA",
